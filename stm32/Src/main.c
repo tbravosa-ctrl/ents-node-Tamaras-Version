@@ -147,13 +147,52 @@ int main(void) {
   SensorsInit();
 
   // configure enabled sensors
+#ifdef DEFAULT
+  bool afe_bus_enabled = false;
+  bool afe_initialized = false;
+#endif
+
   for (int i = 0; i < cfg->enabled_sensors_multiple_count; i++) {
     EnabledSensor sensor = cfg->enabled_sensors_multiple[i].enabled_sensor;
+    const uint32_t cell_id = cfg->enabled_sensors_multiple[i].cell_id;
+    const uint32_t quadrant = cfg->enabled_sensors_multiple[i].index;
+
     if (sensor == EnabledSensor_Voltage) {
 #ifdef DEFAULT
-      ADC_init();
-      SensorsAdd(ADC_measureVoltage);
-      APP_LOG(TS_OFF, VLEVEL_M, "Voltage Enabled!\n");
+      if (!afe_bus_enabled) {
+        TCA9535WritePin(TCA9535_I2C1_PORT1_SHUTDOWN_PORT,
+                        TCA9535_I2C1_PORT1_SHUTDOWN_PIN, GPIO_PIN_SET);
+        HAL_Delay(10);
+        afe_bus_enabled = true;
+      }
+      if (!afe_initialized) {
+        ADC_initAllQuadrants();
+        afe_initialized = true;
+      }
+
+      switch (quadrant) {
+        case AFE_QUADRANT_TL:
+          SensorsAdd(ADC_measureQuadrantTL);
+          break;
+        case AFE_QUADRANT_TR:
+          SensorsAdd(ADC_measureQuadrantTR);
+          break;
+        case AFE_QUADRANT_BR:
+          SensorsAdd(ADC_measureQuadrantBR);
+          break;
+        case AFE_QUADRANT_BL:
+          SensorsAdd(ADC_measureQuadrantBL);
+          break;
+        default:
+          APP_LOG(TS_OFF, VLEVEL_M,
+                  "Invalid AFE quadrant index %lu; skipping voltage entry\r\n",
+                  quadrant);
+          continue;
+      }
+
+      APP_LOG(TS_OFF, VLEVEL_M,
+              "Voltage enabled for quadrant %lu (cell_id=%lu)\r\n", quadrant,
+              cell_id);
 #endif
 
 #ifdef USE_FLOW_METER_SENSOR
@@ -179,6 +218,18 @@ int main(void) {
 #endif
     }
     if (sensor == EnabledSensor_Current) {
+#ifdef DEFAULT
+      if (!afe_bus_enabled) {
+        TCA9535WritePin(TCA9535_I2C1_PORT1_SHUTDOWN_PORT,
+                        TCA9535_I2C1_PORT1_SHUTDOWN_PIN, GPIO_PIN_SET);
+        HAL_Delay(10);
+        afe_bus_enabled = true;
+      }
+      if (!afe_initialized) {
+        ADC_initAllQuadrants();
+        afe_initialized = true;
+      }
+#endif
       ADC_init();
       SensorsAdd(ADC_measureCurrent);
       APP_LOG(TS_OFF, VLEVEL_M, "Current Enabled!\n");

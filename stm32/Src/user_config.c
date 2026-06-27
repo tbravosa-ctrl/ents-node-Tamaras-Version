@@ -63,9 +63,21 @@ void UserConfigStart(unsigned int timeout) {
     // Don't do anything if we don't have a saved config
     if (status_load != USERCONFIG_OK) {
       APP_LOG(TS_OFF, VLEVEL_M, "No configuration to send to ESP32!\n");
-      // it's a trap! No valid userconfig
-      // Waiting for new configuration on reset
-      while (1);
+      APP_LOG(TS_OFF, VLEVEL_M,
+              "Waiting for configuration at http://%s/ (or UART/GUI)\n",
+              ip);
+      while (status_load != USERCONFIG_OK) {
+        HAL_Delay(2000);
+        status = ControllerUserConfigRequest();
+        if (status == USERCONFIG_OK) {
+          status_load = USERCONFIG_OK;
+          APP_LOG(TS_OFF, VLEVEL_M, "\nReceived configuration from ESP32:\n");
+          APP_LOG(TS_OFF, VLEVEL_M, "---------------------------\n");
+          UserConfigPrint();
+          APP_LOG(TS_OFF, VLEVEL_M, "\n");
+          break;
+        }
+      }
 
     // Otherwise send the saved config and continue
     } else {

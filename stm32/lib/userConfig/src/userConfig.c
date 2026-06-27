@@ -30,23 +30,26 @@ static bool checked;
 
 #ifdef TEST_USER_CONFIG
 const static UserConfiguration testConfig = {
-    .logger_id = 200,
-    .cell_id = 200,
+    .logger_id = 1060,
+    .cell_id = 2439,
     .Upload_method = Uploadmethod_WiFi,
-    .Upload_interval = 10,
-    .enabled_sensors_multiple_count = 2,
-    .enabled_sensors_multiple = {{EnabledSensor_Voltage, 200, 0},
-                                 {EnabledSensor_Current, 200, 0}},
-    // calibration values are taken from 2.2.3-033
+    .Upload_interval = 60,
+    .enabled_sensors_multiple_count = 4,
+    .enabled_sensors_multiple =
+        {
+            {EnabledSensor_Voltage, 2439, 0},
+            {EnabledSensor_Voltage, 2440, 1},
+            {EnabledSensor_Voltage, 2441, 2},
+            {EnabledSensor_Voltage, 2442, 3},
+        },
     .Voltage_Slope = -0.00039326,
     .Voltage_Offset = 4.92916378e-05,
     .Current_Slope = -1.18693164e-10,
     .Current_Offset = 4.14518594e-05,
     .WiFi_SSID = "HARE_Lab",
     .WiFi_Password = "",
-    .API_Endpoint_URL = "http://dirtviz.jlab.ucsc.edu/api/sensor/",
-    // port is not used
-    .API_Endpoint_Port = 80};
+    .API_Endpoint_URL = "https://dirtviz.jlab.ucsc.edu/api/sensor/",
+    .API_Endpoint_Port = 443};
 #endif  // TEST_USER_CONFIG
 
 // Initialize Advance Trace for interrupt-based receiving
